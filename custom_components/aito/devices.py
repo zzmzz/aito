@@ -77,10 +77,34 @@ def _positive_number(value: Any) -> float | int | None:
 
 
 def _tenths(value: Any) -> float | None:
-    """Convert the APIG tenth-degree temperatures (297) into Celsius (29.7)."""
-    if isinstance(value, (int, float)) and not isinstance(value, bool) and value != -1:
+    """Convert the APIG tenth-degree temperatures (297) into Celsius (29.7).
+
+    -1 and 65535 (0xFFFF) are no-data placeholders, dropped so a sticky sensor
+    keeps its last real reading.
+    """
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and value not in (-1, 65535):
         return round(value / 10, 1)
     return None
+
+
+def _hvac_temperature(field: str) -> Callable[[dict[str, Any]], Any]:
+    """Read an hvac tenth-degree temperature, honouring the section's validity flag.
+
+    The vehicle stops populating hvac slightly BEFORE connectStatus flips to 0,
+    and in that window reports acStatus == -1 together with placeholder
+    temperatures — cabin 200 (a plausible-looking 20.0C) and target 65535. The
+    cabin placeholder is indistinguishable from a real 20.0C by value alone, so
+    key off acStatus instead and treat the whole section as no-data, letting the
+    sticky sensor keep its last real reading.
+    """
+
+    def getter(data: dict[str, Any]) -> Any:
+        hvac = value_at_path(data, ("hvac",))
+        if not isinstance(hvac, dict) or hvac.get("acStatus") in (-1, "-1"):
+            return None
+        return _tenths(hvac.get(field))
+
+    return getter
 
 
 _CHARGE_STATUS_TEXT = {0: "未充电", 1: "充电中", 2: "充电完成", 3: "充电故障", 4: "充电暂停"}
@@ -276,7 +300,7 @@ _COMMON_SENSORS: tuple[SensorSpec, ...] = (
         device_class="temperature",
         native_unit_of_measurement="°C",
         state_class="measurement",
-        converter=_tenths,
+        value_getter=_hvac_temperature("insideTemp"),
         sticky=True,
     ),
     SensorSpec(
@@ -286,7 +310,7 @@ _COMMON_SENSORS: tuple[SensorSpec, ...] = (
         device_class="temperature",
         native_unit_of_measurement="°C",
         state_class="measurement",
-        converter=_tenths,
+        value_getter=_hvac_temperature("remoteTemp"),
         sticky=True,
     ),
     SensorSpec(
