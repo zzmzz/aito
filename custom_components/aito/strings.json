@@ -112,6 +112,39 @@
       },
       "model": {
         "name": "Model"
+      },
+      "outside_temperature": {
+        "name": "Outside temperature"
+      },
+      "inside_pm25": {
+        "name": "Cabin PM2.5"
+      },
+      "cltc_remaining_mileage": {
+        "name": "Combined CLTC range"
+      },
+      "electric_cltc_remaining_mileage": {
+        "name": "Electric CLTC range"
+      },
+      "fuel_sum_remaining_mileage": {
+        "name": "Combined fuel range"
+      },
+      "total_average_fuel_consumption": {
+        "name": "Lifetime average fuel consumption"
+      },
+      "max_charge_soc": {
+        "name": "Charge limit"
+      },
+      "vehicle_average_energy_consumption": {
+        "name": "Vehicle average energy consumption"
+      },
+      "speed": {
+        "name": "Speed"
+      },
+      "trip_mileage": {
+        "name": "Trip mileage"
+      },
+      "trip_meter_b": {
+        "name": "Trip meter B"
       }
     },
     "switch": {

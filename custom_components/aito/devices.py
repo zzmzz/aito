@@ -43,6 +43,11 @@ class VehicleSpec:
         )
 
 
+# Values the APIG uses to mean "no data": -1, and 65535 (0xFFFF) which shows up
+# in tire temperature, speed and instant fuel consumption while asleep.
+_NO_DATA = (-1, 65535)
+
+
 def _absolute_number(value: Any) -> float | int | None:
     if isinstance(value, (int, float)) and not isinstance(value, bool) and value != -1:
         return abs(value)
@@ -56,7 +61,7 @@ def _reject_sentinel(value: Any) -> Any:
     reading instead of dropping to unknown. -1 is safe to special-case: the
     tenth-degree temperatures encode a real -1C as -10, never -1.
     """
-    if isinstance(value, (int, float)) and not isinstance(value, bool) and value == -1:
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and value in _NO_DATA:
         return None
     return value
 
@@ -351,6 +356,112 @@ _COMMON_SENSORS: tuple[SensorSpec, ...] = (
         native_unit_of_measurement="bar",
         state_class="measurement",
         converter=_positive_number,
+        sticky=True,
+    ),
+    SensorSpec(
+        key="outside_temperature",
+        path=("hvac", "outsideTemp"),
+        translation_key="outside_temperature",
+        device_class="temperature",
+        native_unit_of_measurement="°C",
+        state_class="measurement",
+        converter=_tenths,
+        sticky=True,
+    ),
+    SensorSpec(
+        key="inside_pm25",
+        path=("hvac", "insidePm25"),
+        translation_key="inside_pm25",
+        device_class="pm25",
+        native_unit_of_measurement="µg/m³",
+        state_class="measurement",
+        converter=_reject_sentinel,
+        sticky=True,
+    ),
+    SensorSpec(
+        key="cltc_remaining_mileage",
+        path=("vehicleStatus", "cltcRemainingMileage"),
+        translation_key="cltc_remaining_mileage",
+        device_class="distance",
+        native_unit_of_measurement="km",
+        state_class="measurement",
+        converter=_reject_sentinel,
+        sticky=True,
+    ),
+    SensorSpec(
+        key="electric_cltc_remaining_mileage",
+        path=("charge", "vcuCltcRemainingMileage"),
+        translation_key="electric_cltc_remaining_mileage",
+        device_class="distance",
+        native_unit_of_measurement="km",
+        state_class="measurement",
+        converter=_reject_sentinel,
+        sticky=True,
+    ),
+    SensorSpec(
+        key="fuel_sum_remaining_mileage",
+        path=("fuel", "fuelSumRemainingMileage"),
+        translation_key="fuel_sum_remaining_mileage",
+        device_class="distance",
+        native_unit_of_measurement="km",
+        state_class="measurement",
+        converter=_reject_sentinel,
+        sticky=True,
+    ),
+    SensorSpec(
+        key="total_average_fuel_consumption",
+        path=("fuel", "totalAvgFuelConsumption"),
+        translation_key="total_average_fuel_consumption",
+        native_unit_of_measurement="L/100km",
+        state_class="measurement",
+        converter=_reject_sentinel,
+        sticky=True,
+    ),
+    SensorSpec(
+        key="max_charge_soc",
+        path=("charge", "maxSocPercent"),
+        translation_key="max_charge_soc",
+        device_class="battery",
+        native_unit_of_measurement="%",
+        state_class="measurement",
+        converter=_reject_sentinel,
+        sticky=True,
+    ),
+    SensorSpec(
+        key="vehicle_average_energy_consumption",
+        path=("vehicleStatus", "avgEgyCnse"),
+        translation_key="vehicle_average_energy_consumption",
+        native_unit_of_measurement="kWh/100km",
+        state_class="measurement",
+        converter=_reject_sentinel,
+        sticky=True,
+    ),
+    SensorSpec(
+        key="speed",
+        path=("vehicleStatus", "speed"),
+        translation_key="speed",
+        device_class="speed",
+        native_unit_of_measurement="km/h",
+        state_class="measurement",
+        converter=_reject_sentinel,
+    ),
+    SensorSpec(
+        key="trip_mileage",
+        path=("vehicleStatus", "drvMileage"),
+        translation_key="trip_mileage",
+        device_class="distance",
+        native_unit_of_measurement="km",
+        state_class="measurement",
+        converter=_reject_sentinel,
+    ),
+    SensorSpec(
+        key="trip_meter_b",
+        path=("vehicleStatus", "odographMeterTypeb"),
+        translation_key="trip_meter_b",
+        device_class="distance",
+        native_unit_of_measurement="km",
+        state_class="measurement",
+        converter=_reject_sentinel,
         sticky=True,
     ),
 )

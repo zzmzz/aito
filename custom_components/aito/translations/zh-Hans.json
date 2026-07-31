@@ -112,6 +112,39 @@
       },
       "model": {
         "name": "车型"
+      },
+      "outside_temperature": {
+        "name": "车外温度"
+      },
+      "inside_pm25": {
+        "name": "车内 PM2.5"
+      },
+      "cltc_remaining_mileage": {
+        "name": "CLTC 综合剩余里程"
+      },
+      "electric_cltc_remaining_mileage": {
+        "name": "纯电 CLTC 剩余里程"
+      },
+      "fuel_sum_remaining_mileage": {
+        "name": "燃油综合剩余里程"
+      },
+      "total_average_fuel_consumption": {
+        "name": "累计平均油耗"
+      },
+      "max_charge_soc": {
+        "name": "充电上限"
+      },
+      "vehicle_average_energy_consumption": {
+        "name": "车端平均电耗"
+      },
+      "speed": {
+        "name": "车速"
+      },
+      "trip_mileage": {
+        "name": "本次行驶里程"
+      },
+      "trip_meter_b": {
+        "name": "小计里程 B"
       }
     },
     "switch": {
