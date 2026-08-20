@@ -396,9 +396,11 @@ class AitoCard extends HTMLElement {
     const soc = this._s('battery_soc');
     const socN = parseFloat(soc) || 0;
 
-    // 车名取接口的车型名；实体未就绪时回退
+    // 车名优先用卡片配置里的 name：接口给的车型名是"问界M8增程Max+"这种官方全称，
+    // 想显示自己给车起的名字就在卡片配置里写 name。没配才回退车型名（再不行回退"我的车"）。
     const model = this._s('model');
-    const title = model && model !== '--' && model !== 'unknown' ? model : '我的车';
+    const title = this._config?.name
+      || (model && model !== '--' && model !== 'unknown' ? model : '我的车');
     this._$('name').textContent =
       `${title} · ${charge === '未充电' || charge === '--' ? charge : '⚡' + charge}`;
     this._$('soc').textContent = int(soc);
